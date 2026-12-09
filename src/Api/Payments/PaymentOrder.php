@@ -29,9 +29,10 @@ class PaymentOrder
                       $customerId,
         array         $routeParams,
         array         $params = [],
+        bool          $secure = false,
     ): array
     {
-        return $this->create($operationType, $amount, $description, $expiresIn, $customerId, $params, $routeParams, PaymentProvider::CreditCard);
+        return $this->create($operationType, $amount, $description, $expiresIn, $customerId, $params, $routeParams, PaymentProvider::CreditCard, $secure);
     }
 
     /**
@@ -73,7 +74,8 @@ class PaymentOrder
                         $customerId,
         array           $params,
         array           $routeParams,
-        PaymentProvider $provider
+        PaymentProvider $provider,
+        bool            $secure = false
     ): array
     {
 
@@ -82,7 +84,10 @@ class PaymentOrder
             "amount" => $amount,
             "description" => $description,
             "customer_ext_id" => $customerId,
-            "secure" => false,
+            // Tokenizar um cartão para cobranças MIT exige 3DS (gera o Credential on File);
+            // as cobranças MIT seguintes vão `secure:false`. Por omissão fica `false`, o
+            // comportamento de sempre — só a gravação do cartão da empresa passa `true`.
+            "secure" => $secure,
             'service' => $this->getProvider($provider),
             "expires_in" => intval(Carbon::now()->diffInSeconds($expiresIn)),
             "extra_data" => $params,
