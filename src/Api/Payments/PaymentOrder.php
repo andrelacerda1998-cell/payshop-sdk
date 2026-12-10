@@ -30,9 +30,11 @@ class PaymentOrder
         array         $routeParams,
         array         $params = [],
         bool          $secure = false,
+        ?string       $urlOk = null,
+        ?string       $urlKo = null,
     ): array
     {
-        return $this->create($operationType, $amount, $description, $expiresIn, $customerId, $params, $routeParams, PaymentProvider::CreditCard, $secure);
+        return $this->create($operationType, $amount, $description, $expiresIn, $customerId, $params, $routeParams, PaymentProvider::CreditCard, $secure, $urlOk, $urlKo);
     }
 
     /**
@@ -75,7 +77,9 @@ class PaymentOrder
         array           $params,
         array           $routeParams,
         PaymentProvider $provider,
-        bool            $secure = false
+        bool            $secure = false,
+        ?string         $urlOk = null,
+        ?string         $urlKo = null
     ): array
     {
 
@@ -93,8 +97,11 @@ class PaymentOrder
             "extra_data" => $params,
             // URLs de retorno assinadas (tamper-proof): impedem forja/enumeração das rotas
             // de callback, que apenas o browser do cliente é redirecionado a atingir.
-            'url_ok' => URL::signedRoute(config('payshop-sdk.url.success'), $routeParams),
-            'url_ko' => URL::signedRoute(config('payshop-sdk.url.failure'), $routeParams),
+            // Por omissão usam-se as rotas do serviço (config); quem precisa de um callback
+            // próprio (ex. gravar o cartão da empresa, que não tem service) passa-os já
+            // assinados em $urlOk/$urlKo.
+            'url_ok' => $urlOk ?? URL::signedRoute(config('payshop-sdk.url.success'), $routeParams),
+            'url_ko' => $urlKo ?? URL::signedRoute(config('payshop-sdk.url.failure'), $routeParams),
         ];
 
         if ($provider === PaymentProvider::MBWAY) {
