@@ -26,6 +26,9 @@ trait Payments
         array $params = [],
         array $routeParams = [],
         PaymentProvider $provider = PaymentProvider::CreditCard,
+        bool $secure = false,
+        ?string $urlOk = null,
+        ?string $urlKo = null,
     ):PaymentOrder
     {
         PayshopSdk::customers()->updateProfile(
@@ -53,6 +56,9 @@ trait Payments
             $this->getCustomerKey(),
             $routeParams,
             $profile ? [...$params, 'profile' => $profile] : $params,
+            $secure,
+            $urlOk,
+            $urlKo,
         );
 
         $data = $response['order'];
